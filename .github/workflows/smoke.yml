@@ -14,8 +14,10 @@ jobs:
     # coverage comes from the cross-repository E2E stack until they upgrade.
     if: github.event_name != 'pull_request' || github.base_ref != 'v0.40-dev'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    continue-on-error: true
+    # Two networks, each with a CLI subprocess budget of CLI_SMOKE_TIMEOUT_MS.
+    # A failing smoke job must fail the run: continue-on-error made the run
+    # report success while the job was red (DXP-1327).
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
