@@ -125,4 +125,13 @@ describe("deploy command", () => {
     vi.mocked(DeployAction.prototype.deployScripts).mockResolvedValueOnce(undefined);
     expect(() => program.parse(["node", "test", "deploy"])).not.toThrow();
   });
+  test.each([
+    [["--fee-preset", "high"], "--fee-preset requires --fee-profile"],
+    [["--appeal-rounds", "2"], "--appeal-rounds requires --fee-profile"],
+  ])("deploy rejects %s without --fee-profile before running scripts", async (flags, message) => {
+    const deployCommand = program.commands.find(cmd => cmd.name() === "deploy");
+    deployCommand?.exitOverride();
+    await expect(program.parseAsync(["node", "test", "deploy", ...flags])).rejects.toThrowError(message);
+    expect(DeployAction.prototype.deployScripts).not.toHaveBeenCalled();
+  });
 });

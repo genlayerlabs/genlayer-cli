@@ -305,7 +305,7 @@ const profileEntryToEstimateOptions = (
   return result;
 };
 
-const assertProfileOnlyOptions = (
+export const assertProfileOnlyOptions = (
   options: Pick<ContractFeeCliOptions, "feeProfile" | "feePreset" | "appealRounds">,
 ): void => {
   if (options.feeProfile) {

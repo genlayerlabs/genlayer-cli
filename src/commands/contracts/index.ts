@@ -6,6 +6,7 @@ import {WriteAction, WriteOptions} from "./write";
 import {SchemaAction, SchemaOptions} from "./schema";
 import {CodeAction, CodeOptions} from "./code";
 import {EstimateFeesAction, EstimateFeesOptions} from "./estimateFees";
+import {assertProfileOnlyOptions} from "./fees";
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const ADDR_PREFIX_RE = /^addr#([0-9a-fA-F]{40})$/;
@@ -119,7 +120,12 @@ export function initializeContractsCommands(program: Command) {
     .option("--fee-value <wei>", "Fee deposit value to send with the transaction")
     .option("--valid-until <unixTimestamp>", "Unix timestamp after which the transaction is invalid")
     .option("--args <args...>", ARGS_HELP, parseArg, [])
-    .action(async (options: DeployOptions) => {
+    .action(async (options: DeployOptions, command: Command) => {
+      try {
+        assertProfileOnlyOptions(options);
+      } catch (error) {
+        command.error(`error: ${(error as Error).message}`);
+      }
       const deployer = new DeployAction();
       if (options.contract) {
         await deployer.deploy(options);
