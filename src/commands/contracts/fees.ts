@@ -305,10 +305,25 @@ const profileEntryToEstimateOptions = (
   return result;
 };
 
+const assertProfileOnlyOptions = (
+  options: Pick<ContractFeeCliOptions, "feeProfile" | "feePreset" | "appealRounds">,
+): void => {
+  if (options.feeProfile) {
+    return;
+  }
+  if (options.feePreset !== undefined) {
+    throw new Error("--fee-preset requires --fee-profile");
+  }
+  if (options.appealRounds !== undefined) {
+    throw new Error("--appeal-rounds requires --fee-profile");
+  }
+};
+
 const parseProfileEstimateOptions = (
   options: ContractFeeCliOptions,
   config: FeeParseConfig = {},
 ): Record<string, any> | undefined => {
+  assertProfileOnlyOptions(options);
   if (!options.feeProfile) {
     return undefined;
   }
@@ -368,6 +383,7 @@ export const resolveTransactionFees = async (
   options: ContractFeeCliOptions,
   config: FeeParseConfig = {},
 ): Promise<Record<string, any> | undefined> => {
+  assertProfileOnlyOptions(options);
   if (!options.feeProfile) {
     return parseTransactionFees(options, config);
   }
