@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.40.4](https://github.com/genlayerlabs/genlayer-cli/compare/v0.40.3...v0.40.4) (2026-12-11)
+
+### Features
+
+* **trace:** fall back to the stored execution result when the node has no debug trace ([410d521](https://github.com/genlayerlabs/genlayer-cli/commit/410d5212ecdfc4eb9634cadec15229df132be767))
+
+### Bug Fixes
+
+* **trace:** show only the meaningful fields of the stored GenVM result ([17f52ff](https://github.com/genlayerlabs/genlayer-cli/commit/17f52ff68e8402dcefac29a59349728e925f3e50))
+
 ## [0.40.3](https://github.com/genlayerlabs/genlayer-cli/compare/v0.40.2...v0.40.3) (2026-11-26)
 
 ## [0.40.2](https://github.com/genlayerlabs/genlayer-cli/compare/v0.40.1...v0.40.2) (2026-11-26)
