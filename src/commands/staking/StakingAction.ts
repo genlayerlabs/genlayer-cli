@@ -15,6 +15,7 @@ import type {
   OperatorRegistrationContext,
 } from "genlayer-js/types";
 import {readFileSync, existsSync} from "fs";
+import {withRateLimitRetry} from "../../lib/clients/rateLimitRetry";
 import {ethers} from "ethers";
 import {type BrowserSession} from "../../lib/wallet/browserSend";
 import {resolveBrowserWalletSession} from "../../lib/wallet/sessionResolver";
@@ -189,21 +190,25 @@ export class StakingAction extends BaseAction {
     if (!existsSync(keystorePath)) {
       // Read-only queries don't need a local account: fall back to an
       // account-less client so listings work on a fresh install.
-      return createClient({
-        chain: network,
-        endpoint: config.rpc,
-      });
+      return withRateLimitRetry(
+        createClient({
+          chain: network,
+          endpoint: config.rpc,
+        }),
+      );
     }
 
     const keystoreData = JSON.parse(readFileSync(keystorePath, "utf-8"));
     const addr = keystoreData.address as string;
     const normalizedAddress = (addr.startsWith("0x") ? addr : `0x${addr}`) as Address;
 
-    return createClient({
-      chain: network,
-      endpoint: config.rpc,
-      account: normalizedAddress,
-    });
+    return withRateLimitRetry(
+      createClient({
+        chain: network,
+        endpoint: config.rpc,
+        account: normalizedAddress,
+      }),
+    );
   }
 
   protected async getPrivateKeyForStaking(): Promise<string> {

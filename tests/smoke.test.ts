@@ -15,6 +15,10 @@ const execFileAsync = promisify(execFile);
 const TIMEOUT = 90_000;
 const CLI_TIMEOUT = Number(process.env.CLI_SMOKE_TIMEOUT_MS ?? 180_000);
 
+// Optional RPC override for the CLI subprocess test, e.g. a keyed Conduit URL
+// from a CI secret: SMOKE_RPC_TESTNET_CLARKE, SMOKE_RPC_TESTNET_BRADBURY.
+const smokeRpc = (alias: string) => process.env[`SMOKE_RPC_${alias.replace(/-/g, "_").toUpperCase()}`] || undefined;
+
 const testnets: {name: string; alias: string; chain: GenLayerChain}[] = [
   {name: "Bradbury", alias: "testnet-bradbury", chain: testnetBradbury},
   {name: "Clarke", alias: "testnet-clarke", chain: testnetClarke},
@@ -144,7 +148,7 @@ describe(`Testnet ${name} - CLI Staking Smoke Tests`, () => {
   it("CLI: genlayer staking validators lists validators", async () => {
     const {stdout, stderr} = await execFileAsync(
       "node",
-      [CLI, "staking", "validators", "--network", alias],
+      [CLI, "staking", "validators", "--network", alias, ...(smokeRpc(alias) ? ["--rpc", smokeRpc(alias)!] : [])],
       {encoding: "utf-8", timeout: CLI_TIMEOUT},
     );
     const output = `${stdout}${stderr}`;

@@ -47,3 +47,6 @@ jobs:
         run: npm run test:smoke
         env:
           CLI_SMOKE_TIMEOUT_MS: 240000
+          # Optional keyed chain RPCs (eth_call only) for the CLI validators listing.
+          SMOKE_RPC_TESTNET_CLARKE: ${{ secrets.SMOKE_RPC_TESTNET_CLARKE }}
+          SMOKE_RPC_TESTNET_BRADBURY: ${{ secrets.SMOKE_RPC_TESTNET_BRADBURY }}
