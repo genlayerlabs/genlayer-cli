@@ -47,3 +47,5 @@ jobs:
         run: npm run test:smoke
         env:
           CLI_SMOKE_TIMEOUT_MS: 240000
+          # Optional Conduit API key for the CLI validators listing (both testnets).
+          RPC_CONDUIT_API_KEY: ${{ secrets.RPC_CONDUIT_API_KEY }}

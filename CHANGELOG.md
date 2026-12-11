@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.40.5](https://github.com/genlayerlabs/genlayer-cli/compare/v0.40.4...v0.40.5) (2026-12-11)
+
+### Bug Fixes
+
+* **staking:** retry read calls the RPC rate-limited ([4485fe9](https://github.com/genlayerlabs/genlayer-cli/commit/4485fe9fe8202944bc50b0beb4ad8ac7bfb75b2e))
+
 ## [0.40.4](https://github.com/genlayerlabs/genlayer-cli/compare/v0.40.3...v0.40.4) (2026-12-11)
 
 ### Features

@@ -15,6 +15,13 @@ const execFileAsync = promisify(execFile);
 const TIMEOUT = 90_000;
 const CLI_TIMEOUT = Number(process.env.CLI_SMOKE_TIMEOUT_MS ?? 180_000);
 
+// With RPC_CONDUIT_API_KEY set, the CLI listing reads the chain through the
+// keyed Conduit RPC instead of the node's per-IP rate-limited eth_call. Clarke
+// and Bradbury share chain 4221, so one URL serves both.
+const CONDUIT_RPC = "https://rpc-genlayer-chain-testnet-cfn8m3xc6l.t.conduit.xyz";
+const conduitKey = process.env.RPC_CONDUIT_API_KEY;
+const rpcArgs = conduitKey ? ["--rpc", `${CONDUIT_RPC}/${conduitKey}`] : [];
+
 const testnets: {name: string; alias: string; chain: GenLayerChain}[] = [
   {name: "Bradbury", alias: "testnet-bradbury", chain: testnetBradbury},
   {name: "Clarke", alias: "testnet-clarke", chain: testnetClarke},
@@ -144,7 +151,7 @@ describe(`Testnet ${name} - CLI Staking Smoke Tests`, () => {
   it("CLI: genlayer staking validators lists validators", async () => {
     const {stdout, stderr} = await execFileAsync(
       "node",
-      [CLI, "staking", "validators", "--network", alias],
+      [CLI, "staking", "validators", "--network", alias, ...rpcArgs],
       {encoding: "utf-8", timeout: CLI_TIMEOUT},
     );
     const output = `${stdout}${stderr}`;
