@@ -59,6 +59,7 @@ export function initializeTransactionsCommands(program: Command) {
     .description("Get execution trace for a transaction (return data, stdout, stderr, GenVM logs)")
     .option("--round <round>", "Consensus round number (default: 0)", value => parseIntOption(value, 0), 0)
     .option("--rpc <rpcUrl>", "RPC URL for the network")
+    .option("--raw", "When the RPC has no trace: also print the full decoded GenVM result and the raw return data")
     .action(async (txId: TransactionHash, options: TraceOptions) => {
       const traceAction = new TraceAction();
       await traceAction.trace({txId, ...options});
