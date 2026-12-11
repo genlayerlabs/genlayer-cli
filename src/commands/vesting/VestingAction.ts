@@ -53,7 +53,7 @@ export class VestingAction extends BaseAction {
       this._vestingPrivateKey = privateKey;
       const account = createAccount(privateKey as `0x${string}`);
 
-      this._vestingClient = this.createGenLayerClient({
+      this._vestingClient = createClient({
         chain: network,
         endpoint: config.rpc,
         account,
@@ -69,7 +69,7 @@ export class VestingAction extends BaseAction {
 
     const network = this.getNetwork(config);
 
-    return this.createGenLayerClient({
+    return createClient({
       chain: network,
       endpoint: config.rpc,
     }) as VestingClient;
@@ -218,7 +218,7 @@ export class VestingAction extends BaseAction {
    */
   protected getBrowserVestingClient(options: VestingConfig, session: BrowserSession): VestingClient {
     const network = this.getNetwork(options);
-    return this.createGenLayerClient({
+    return createClient({
       chain: network,
       endpoint: options.rpc,
       account: session.signerAddress,

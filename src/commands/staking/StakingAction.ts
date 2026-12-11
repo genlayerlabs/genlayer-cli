@@ -128,7 +128,7 @@ export class StakingAction extends BaseAction {
     if (config.stakingAddress) {
       network.stakingContract = {address: config.stakingAddress as Address, abi: abi.STAKING_ABI};
     }
-    return this.createGenLayerClient({
+    return createClient({
       chain: network,
       endpoint: config.rpc,
       account: session.signerAddress,
@@ -160,7 +160,7 @@ export class StakingAction extends BaseAction {
       this._stakingPrivateKey = privateKey;
       const account = createAccount(privateKey as `0x${string}`);
 
-      this._stakingClient = this.createGenLayerClient({
+      this._stakingClient = createClient({
         chain: network,
         endpoint: config.rpc,
         account,
@@ -191,7 +191,7 @@ export class StakingAction extends BaseAction {
       // Read-only queries don't need a local account: fall back to an
       // account-less client so listings work on a fresh install.
       return withRateLimitRetry(
-        this.createGenLayerClient({
+        createClient({
           chain: network,
           endpoint: config.rpc,
         }),
@@ -203,7 +203,7 @@ export class StakingAction extends BaseAction {
     const normalizedAddress = (addr.startsWith("0x") ? addr : `0x${addr}`) as Address;
 
     return withRateLimitRetry(
-      this.createGenLayerClient({
+      createClient({
         chain: network,
         endpoint: config.rpc,
         account: normalizedAddress,

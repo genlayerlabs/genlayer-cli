@@ -313,33 +313,6 @@ export class BaseAction extends ConfigFileManager {
     return inspect(data, { depth: null, colors: false });
   }
 
-  private static announcedRpcHosts = new Set<string>();
-
-  /**
-   * Prints the RPC host a command talks to, once per host and run, on stderr
-   * so --json output stays clean. The path and query are replaced by "/***":
-   * keyed RPCs (Conduit) carry the API key there.
-   */
-  protected announceRpc(endpoint?: string): void {
-    const host = rpcDisplayHost(endpoint);
-    if (!host || BaseAction.announcedRpcHosts.has(host)) return;
-    BaseAction.announcedRpcHosts.add(host);
-    const line = `${chalk.dim(`RPC: ${host}`)}\n`;
-    if (this.spinner?.isSpinning) {
-      this.spinner.clear();
-      process.stderr.write(line);
-      this.spinner.render();
-    } else {
-      process.stderr.write(line);
-    }
-  }
-
-  /** createClient from genlayer-js, announcing the RPC host it will use. */
-  protected createGenLayerClient(config: Parameters<typeof createClient>[0]): GenLayerClient<GenLayerChain> {
-    this.announceRpc(config?.endpoint ?? config?.chain?.rpcUrls?.default?.http?.[0]);
-    return createClient(config) as GenLayerClient<GenLayerChain>;
-  }
-
   protected async getClient(rpcUrl?: string, readOnly: boolean = false): Promise<GenLayerClient<GenLayerChain>> {
     if (!this._genlayerClient) {
       const network = resolveNetwork(this.getConfig().network, this.getCustomNetworks());
@@ -349,7 +322,7 @@ export class BaseAction extends ConfigFileManager {
       // keystore/keychain/password prompt is ever triggered.
       if (this.walletModeOverride === "browser") {
         const session = await this.getBrowserSession({rpc: rpcUrl});
-        this._genlayerClient = this.createGenLayerClient({
+        this._genlayerClient = createClient({
           chain: session.chain,
           endpoint: rpcUrl,
           account: session.signerAddress,
@@ -361,7 +334,7 @@ export class BaseAction extends ConfigFileManager {
       const account = await this.getAccount(readOnly);
       const endpoint = rpcUrl || network.rpcUrls.default.http[0];
       const chain = await resolveRpcChain(network, endpoint);
-      this._genlayerClient = this.createGenLayerClient({
+      this._genlayerClient = createClient({
         chain,
         endpoint,
         account: account,
@@ -744,17 +717,5 @@ export class BaseAction extends ConfigFileManager {
 
   protected setSpinnerText(message: string): void {
     this.spinner.text = chalk.blue(message);
-  }
-}
-
-/** Host of an RPC URL for display: scheme dropped, any path or query shown as "/***". */
-export function rpcDisplayHost(endpoint?: string): string | undefined {
-  if (!endpoint) return undefined;
-  try {
-    const url = new URL(endpoint);
-    const hidden = (url.pathname && url.pathname !== "/") || url.search ? "/***" : "";
-    return `${url.host}${hidden}`;
-  } catch {
-    return undefined;
   }
 }
