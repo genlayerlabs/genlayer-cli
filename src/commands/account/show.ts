@@ -1,6 +1,5 @@
 import {BaseAction, resolveNetwork} from "../../lib/actions/BaseAction";
 import {formatEther} from "viem";
-import {createClient} from "genlayer-js";
 import type {GenLayerChain, Address} from "genlayer-js/types";
 import {readFileSync, existsSync} from "fs";
 
@@ -56,7 +55,7 @@ export class ShowAccountAction extends BaseAction {
       // chain's name ("Genlayer Localnet"), which would mislabel the account.
       const networkAlias = options?.network || this.getConfig().network || "localnet";
 
-      const client = createClient({
+      const client = this.createGenLayerClient({
         chain: network,
         account: address,
         endpoint: options?.rpc,

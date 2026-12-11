@@ -1,6 +1,6 @@
 import {BaseAction, resolveNetwork} from "../../lib/actions/BaseAction";
 import {parseEther, formatEther} from "viem";
-import {createClient, createAccount} from "genlayer-js";
+import {createAccount} from "genlayer-js";
 import type {GenLayerChain, Address, Hash} from "genlayer-js/types";
 import {readFileSync, existsSync} from "fs";
 import {ethers} from "ethers";
@@ -90,7 +90,7 @@ export class SendAction extends BaseAction {
       const account = createAccount(privateKey as Hash);
       const amount = this.parseAmount(options.amount);
 
-      const client = createClient({
+      const client = this.createGenLayerClient({
         chain: network,
         account,
         endpoint: options.rpc,

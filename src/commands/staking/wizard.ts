@@ -373,7 +373,7 @@ export class ValidatorWizardAction extends StakingAction {
    */
   private getWizardVestingReadClient(state: Partial<WizardState>, options: WizardOptions): VestingClient {
     const network = resolveNetwork(state.networkAlias!, this.getCustomNetworks());
-    return createClient({
+    return this.createGenLayerClient({
       chain: network,
       account: state.accountAddress as Address,
       endpoint: options.rpc,
@@ -392,7 +392,7 @@ export class ValidatorWizardAction extends StakingAction {
     session: BrowserSession,
   ): VestingClient {
     const network = resolveNetwork(state.networkAlias!, this.getCustomNetworks());
-    return createClient({
+    return this.createGenLayerClient({
       chain: network,
       account: session.signerAddress,
       endpoint: options.rpc,
@@ -572,7 +572,7 @@ export class ValidatorWizardAction extends StakingAction {
     this.startSpinner("Checking balance and staking requirements...");
 
     const network = resolveNetwork(state.networkAlias!, this.getCustomNetworks());
-    const client = createClient({
+    const client = this.createGenLayerClient({
       chain: network,
       account: state.accountAddress as Address,
       endpoint: options.rpc,
@@ -633,7 +633,7 @@ export class ValidatorWizardAction extends StakingAction {
     this.startSpinner("Checking vesting balance and staking requirements...");
 
     const network = resolveNetwork(state.networkAlias!, this.getCustomNetworks());
-    const walletClient = createClient({
+    const walletClient = this.createGenLayerClient({
       chain: network,
       account: state.accountAddress as Address,
       endpoint: options.rpc,
